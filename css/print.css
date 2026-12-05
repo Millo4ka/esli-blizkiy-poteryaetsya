@@ -1,0 +1,192 @@
+/* Печать. Листы А4 печатаются по одному на страницу; всё остальное скрывается. */
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+html,
+body {
+  background: #fff;
+}
+body {
+  font-size: 10.5pt;
+}
+.no-print,
+.header,
+.footer,
+.tour,
+.skip {
+  display: none !important;
+}
+.main {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+* {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+a {
+  color: #000;
+  text-decoration: none;
+}
+
+/* Если на экране есть листы — печатаем только их. Кнопка «Распечатать эту страницу» ставит data-print="page". */
+body:has(.sheets):not([data-print='page']) .main :not(.sheets, .sheets *, :has(.sheets)) {
+  display: none !important;
+}
+body[data-print='anketa'] .sheet:not([data-sheet='anketa']),
+body[data-print='notes'] .sheet:not([data-sheet='notes']),
+body[data-print='plan'] .sheet:not([data-sheet='plan']) {
+  display: none !important;
+}
+
+.sheets {
+  display: block;
+}
+.sheet {
+  box-shadow: none;
+  max-width: none;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  font-size: 9pt;
+  line-height: 1.3;
+  break-after: page;
+  page-break-after: always;
+}
+.sheet:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+.sheet__title {
+  font-size: 14pt;
+}
+.sheet__head {
+  margin-bottom: 2mm;
+}
+.sheet__kicker {
+  font-size: 7.5pt;
+  margin-bottom: 1mm;
+}
+.sheet__grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5mm 8mm;
+}
+.sheet__section h3 {
+  padding: 0.6mm 2mm;
+  margin-bottom: 1mm;
+}
+.sheet__phones {
+  margin-top: 2mm;
+  padding: 1.2mm 2.5mm;
+}
+.sheet__footer {
+  margin-top: 2mm;
+}
+.sheet__section {
+  break-inside: avoid;
+}
+.sheet__section h3 {
+  font-size: 9pt;
+}
+.row {
+  margin-bottom: 0.8mm;
+  gap: 0 2mm;
+}
+.row__label {
+  font-size: 7.5pt;
+  color: #333;
+}
+.row__blank {
+  gap: 6.4mm;
+  padding-top: 4.8mm;
+}
+.photo,
+.photo img,
+.photo > span {
+  width: 30mm;
+}
+.photo img,
+.photo > span {
+  height: 39mm;
+}
+.photo__date {
+  margin-top: 0.5mm;
+  font-size: 7pt;
+}
+.sheet__footer {
+  font-size: 7.5pt;
+  color: #333;
+}
+.sheet__qr {
+  width: 15mm;
+  height: 15mm;
+}
+
+/* Записки: 2 × 4 на лист, линии реза пунктиром */
+.notes-grid {
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: minmax(62mm, auto);
+}
+.sheet--notes .note-card {
+  border: 0.3mm dashed #000;
+  border-radius: 0;
+  margin: -0.15mm;
+  padding: 4mm 5mm;
+  break-inside: avoid;
+}
+.note-card p {
+  margin-bottom: 0.7mm;
+  line-height: 1.22;
+}
+.note-card__name {
+  font-size: 13pt;
+}
+.note-card__text {
+  font-size: 10pt;
+}
+.note-card__phone {
+  font-size: 12.5pt;
+}
+.note-card__small {
+  font-size: 8pt;
+}
+
+/* Плакат на весь лист */
+.sheet--poster {
+  min-height: 270mm;
+  padding: 14mm 12mm;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 0;
+}
+.poster__title {
+  font-size: 34pt;
+}
+.poster__lead {
+  font-size: 15pt;
+}
+.poster__qr {
+  width: 70mm;
+  height: 70mm;
+}
+.poster__points {
+  font-size: 13pt;
+}
+.poster__phones {
+  font-size: 13pt;
+}
+
+/* Обычные страницы (например, «Близкий пропал») */
+.hero {
+  background: none !important;
+  padding: 0;
+  border-radius: 0;
+}
+.steps__item {
+  break-inside: avoid;
+}
