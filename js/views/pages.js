@@ -1,6 +1,6 @@
 // Остальные экраны: «Близкий пропал», «Встретили растерянного», «Для фонда и жюри», «Плакат».
 import { h, link } from '../dom.js';
-import { MISSING_STEPS, FOUND_STEPS, FOUND_IF_REFUSES, MEMO_SOURCE, READINESS_ITEMS } from '../data/content.js';
+import { MISSING_STEPS, FOUND_STEPS, FOUND_IF_REFUSES, MEMO_SOURCE, READINESS_ITEMS, LIZA_FORM_FIELDS } from '../data/content.js';
 import { PHONES, TOTAL, ELDERLY, MONTHLY, SOURCES, EXISTING, FUND_SITE_LABEL, DATA_CHECKED_ON } from '../data/facts.js';
 import { telHref } from '../core/phone.js';
 import { monthlySummary } from '../core/stats.js';
@@ -94,8 +94,27 @@ export function fundView(ctx) {
         'div',
         { class: 'tiles' },
         h('div', { class: 'tile tile--gray' }, h('h3', {}, 'Уже есть'), h('ul', { class: 'list' }, h('li', {}, link(SOURCES.lessons.url, '«Уроки для старшего поколения»'), ': что подготовить и что делать при пропаже.'), h('li', {}, link(SOURCES.amulet.url, 'Браслет «Амулет»'), `: выдано больше ${formatInt(EXISTING.amuletIssued)}, бесплатно — в городе ${EXISTING.amuletFreeCity}.`))),
-        h('div', { class: 'tile tile--green' }, h('h3', {}, 'Добавляет сайт'), h('ul', { class: 'list' }, h('li', {}, 'Анкету для поисковиков: приметы, одежда, привычные маршруты, прежние адреса. В памятках её нет.'), h('li', {}, 'Готовые записки в карманы — совет из памятки, выполненный за минуту.'), h('li', {}, 'План первого часа с ролями в семье и личным списком дел.'), h('li', {}, 'Работает в любом регионе и без браслета.'))),
+        h('div', { class: 'tile tile--green' }, h('h3', {}, 'Добавляет сайт'), h('ul', { class: 'list' }, h('li', {}, 'Анкету для поисковиков: приметы, одежда, привычные маршруты, прежние адреса. В памятках её нет.'), h('li', {}, 'Готовые записки в карманы и заставку на экран блокировки телефона.'), h('li', {}, 'План первого часа с ролями в семье и личным списком дел.'), h('li', {}, 'Напоминание в календарь: раз в месяц обновить фото.'), h('li', {}, 'Работает в любом регионе, без браслета и без интернета.'))),
       ),
+    ),
+
+    h(
+      'section',
+      { class: 'section' },
+      h('h2', {}, 'Анкета повторяет заявку «ЛизаАлерт»'),
+      h('p', {}, `В форме `, link(SOURCES.lizaForm.url, '«Заявка на поиск»'), ` на сайте отряда ${LIZA_FORM_FIELDS.length} полей. Каждое из них есть в комплекте: ${LIZA_FORM_FIELDS.filter((f) => f.where !== 'today').length} заполняются заранее, ${LIZA_FORM_FIELDS.filter((f) => f.where === 'today').length} — от руки в день пропажи. Семья читает ответы оператору с листа, а не вспоминает.`),
+      h(
+        'details',
+        { class: 'details' },
+        h('summary', {}, 'Соответствие по полям'),
+        h(
+          'table',
+          { class: 'table' },
+          h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Поле заявки «ЛизаАлерт»'), h('th', { scope: 'col' }, 'Где в комплекте'))),
+          h('tbody', {}, LIZA_FORM_FIELDS.map((f) => h('tr', {}, h('th', { scope: 'row' }, f.label), h('td', {}, { field: 'анкета', contact: 'анкета, блок «Кому звонить»', today: 'анкета, строки «в день пропажи»' }[f.where])))),
+        ),
+      ),
+      h('p', { class: 'source' }, `Сверх заявки в анкете ${ALL_FIELDS.filter((f) => !f.liza).length} полей по образцу Herbert Protocol: рост, волосы, поведение с незнакомыми, прежние адреса, транспорт.`),
     ),
 
     h(
@@ -147,7 +166,7 @@ export function fundView(ctx) {
         'ul',
         { class: 'list' },
         h('li', {}, `Советы пересказаны по официальным «Урокам безопасности» (${memoItems} пунктов из ${READINESS_ITEMS.length}). Перед запуском тексты должны вычитать «ЛизаАлерт» и Центр поиска пропавших людей.`),
-        h('li', {}, `Поля анкеты (${ALL_FIELDS.length}) составлены по британскому образцу и с российскими поисковиками не согласованы.`),
+        h('li', {}, `Анкета сверена с формой заявки на сайте «ЛизаАлерт», но сам отряд её не вычитывал. Дополнительные поля (маршруты, прежние адреса, поведение) взяты из британского образца.`),
         h('li', {}, 'Сайт ещё не проверяли с семьями. Для этого нужен пилот.'),
         h('li', {}, 'Сколько среди взрослых именно пожилых — известно только из пресс-релиза «Пятёрочки»; в отчётах фонда выделены лишь дети.'),
         h('li', {}, 'Это не медицинский сервис и не замена полиции и поисковому отряду.'),

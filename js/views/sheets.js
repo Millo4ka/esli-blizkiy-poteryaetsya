@@ -26,7 +26,7 @@ export function anketaSheet(sheet, { photo, siteUrl, today }) {
     h(
       'header',
       { class: 'sheet__head' },
-      h('div', {}, h('p', { class: 'sheet__kicker' }, 'Хранить дома на видном месте'), h('h2', { class: 'sheet__title' }, 'Анкета на случай, если близкий потеряется'), h('p', { class: 'sheet__sub' }, 'При пропаже отдайте этот лист полиции и координатору «ЛизаАлерт».')),
+      h('div', {}, h('p', { class: 'sheet__kicker' }, 'Хранить дома на видном месте'), h('h2', { class: 'sheet__title' }, 'Анкета на случай, если близкий потеряется'), h('p', { class: 'sheet__sub' }, 'При пропаже читайте с листа оператору 112 и «ЛизаАлерт»: здесь ответы на их вопросы.')),
       h('div', { class: 'photo' }, photo ? h('img', { src: photo, alt: 'Фото близкого' }) : h('span', {}, 'Место для свежего фото'), h('p', { class: 'photo__date' }, 'Фото от: ', photo ? formatDate(today) : '____________')),
     ),
     h(

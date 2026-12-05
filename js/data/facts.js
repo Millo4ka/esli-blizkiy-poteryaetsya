@@ -26,6 +26,10 @@ export const SOURCES = {
     title: 'Пресс-релиз «Пятёрочки», 24 августа 2026',
     url: 'https://www.retail.ru/rbc/pressreleases/pyatyerochka-pomogla-vernutsya-domoy-7-000-pozhilym-lyudyam-s-kognitivnymi-narusheniyami/',
   },
+  lizaForm: {
+    title: 'Заявка на поиск — сайт «ЛизаАлерт»',
+    url: 'https://lizaalert.org/zayavka-na-poisk/',
+  },
   herbert: {
     title: 'Herbert Protocol — полиция Лондона',
     url: 'https://www.met.police.uk/advice/advice-and-information/missing-person/missing-persons/vulnerable-people-at-risk-of-going-missing/dementia-missing-risk-herbert-protocol/',

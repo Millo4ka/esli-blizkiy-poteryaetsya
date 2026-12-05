@@ -58,6 +58,14 @@ const ctx = {
     document.body.dataset.print = kind;
     window.print();
   },
+  download: (fileName, blob) => {
+    const url = URL.createObjectURL(blob);
+    const a = h('a', { href: url, download: fileName });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  },
   copy: async (text, button) => {
     const done = (ok) => {
       const old = button.textContent;
@@ -137,6 +145,11 @@ function goTour(i) {
 function endTour() {
   tourIndex = -1;
   paintTour();
+}
+
+// Работа без интернета: кэшируются только файлы сайта (см. sw.js), введённые данные — нет.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 
 // ───────── Запуск ─────────

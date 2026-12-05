@@ -1,5 +1,5 @@
 // Модель печатной анкеты: из данных формы получаются разделы и строки листа А4.
-import { PROFILE_SECTIONS } from '../data/content.js';
+import { PROFILE_SECTIONS, TODAY_LINES } from '../data/content.js';
 import { emptyProfile, ageFromBirthYear } from './profile.js';
 import { formatPhone, isValidPhone } from './phone.js';
 import { plural } from './text.js';
@@ -22,7 +22,7 @@ export function buildSheet(profile, { blank = false, currentYear = new Date().ge
     rows: s.fields.map((f) => {
       let value = p[f.id] ?? '';
       if (f.kind === 'phone' && isValidPhone(value)) value = formatPhone(value);
-      if (f.kind === 'year' && value) {
+      if (f.kind === 'birth' && value) {
         const age = ageFromBirthYear(value, currentYear);
         if (age !== null) value = `${value} (${age} ${plural(age, ['год', 'года', 'лет'])})`;
       }
@@ -45,11 +45,7 @@ export function buildSheet(profile, { blank = false, currentYear = new Date().ge
     sections,
     contacts: shownContacts,
     // Эти строки всегда заполняются от руки в день пропажи.
-    today: [
-      'Во что одет сегодня',
-      'Где и когда видели в последний раз',
-      'Что было при себе',
-    ],
+    today: TODAY_LINES.map((t) => t.label),
   };
 }
 

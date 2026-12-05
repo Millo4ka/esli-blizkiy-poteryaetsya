@@ -8,5 +8,9 @@
   "scripts": {
     "test": "bun test",
     "start": "python3 -m http.server 4173"
+  },
+  "devDependencies": {
+    "@happy-dom/global-registrator": "^21.0.4",
+    "happy-dom": "^21.0.4"
   }
 }

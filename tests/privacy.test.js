@@ -43,9 +43,29 @@ describe('код сайта не сохраняет и не отправляет
   });
 });
 
+describe('работа без интернета не затрагивает данные человека', () => {
+  const sw = readFileSync(join(ROOT, 'sw.js'), 'utf8');
+  const listed = [...sw.matchAll(/^\s+'([^']+)',$/gm)].map((m) => m[1]);
+  test('в кэш попадают все файлы сайта', () => {
+    const need = ['index.html', 'favicon.svg', ...['css', 'js', 'vendor'].flatMap((d) => walk(join(ROOT, d)).map((f) => relative(ROOT, f)))];
+    expect(need.filter((f) => !listed.includes(f))).toEqual([]);
+  });
+  test('в списке нет несуществующих файлов', () => {
+    for (const f of listed.filter((x) => x !== './')) expect(statSync(join(ROOT, f)).isFile()).toBe(true);
+  });
+  test('обрабатываются только запросы чтения к своему сайту', () => {
+    expect(sw).toContain("req.method !== 'GET'");
+    expect(sw).toContain('self.location.origin');
+  });
+  test('нет отправки данных и внешних адресов', () => {
+    expect(sw).not.toMatch(/POST|https?:\/\/|postMessage|IndexedDB|indexedDB/);
+  });
+  test('онлайн всегда отдаётся свежая версия', () => expect(sw.indexOf("fetch(req, { cache: 'no-cache' })")).toBeGreaterThan(0) && expect(sw.indexOf('fetch(req,')).toBeLessThan(sw.indexOf('caches.match(req')));
+});
+
 describe('политика безопасности страницы', () => {
   test.each([
-    ["default-src 'none'"], ["connect-src 'none'"], ["form-action 'none'"], ["script-src 'self'"], ["style-src 'self'"], ["base-uri 'none'"], ["object-src 'none'"],
+    ["default-src 'none'"], ["connect-src 'none'"], ["form-action 'none'"], ["script-src 'self'"], ["style-src 'self'"], ["base-uri 'none'"], ["object-src 'none'"], ["worker-src 'self'"],
   ])('%s', (rule) => expect(csp).toContain(rule));
   test('нет unsafe-inline и unsafe-eval', () => expect(csp).not.toMatch(/unsafe-inline|unsafe-eval/));
   test('картинки — только свои и выбранное фото', () => expect(csp).toContain("img-src 'self' data:"));

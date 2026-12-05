@@ -33,7 +33,7 @@ export function buildNote(profile, { currentYear = new Date().getFullYear(), inc
     { kind: 'name', text: name ? `Меня зовут ${name}.` : 'Здравствуйте!' },
     { kind: 'text', text: 'Я могу не помнить дорогу домой.' },
     { kind: 'text', text: 'Пожалуйста, позвоните моим близким:' },
-    ...contacts.map((c) => ({ kind: 'phone', text: c.label ? `${c.label}: ${c.phone}` : c.phone })),
+    ...contacts.map((c) => ({ kind: 'phone', text: c.label ? `${c.label}: ${c.phone}` : c.phone, label: c.label, phone: c.phone })),
     { kind: 'small', text: `Не дозвонились — ${PHONES.emergency.number} или «ЛизаАлерт» ${PHONES.lizaAlert.number}.` },
     { kind: 'small', text: 'Рядом «Пятёрочка» или «Перекрёсток»? Там «Островок безопасности» — мне помогут.' },
   ];

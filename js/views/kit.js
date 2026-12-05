@@ -8,6 +8,8 @@ import { buildSheet } from '../core/sheet.js';
 import { isValidPhone } from '../core/phone.js';
 import { looksLikeAddress, plural } from '../core/text.js';
 import { buildHash, KIT_STEPS } from '../core/route.js';
+import { lockScreenLayout, wrapText, lineMetrics, fitCard, LOCK_SIZE, LOCK_FILE_NAME } from '../core/lockscreen.js';
+import { buildReminderIcs, REMINDER_FILE_NAME } from '../core/reminder.js';
 import { anketaSheet, notesSheets, planSheet, noteCard } from './sheets.js';
 
 const STEP_TITLES = ['Проверка', 'Анкета', 'Записки', 'Печать'];
@@ -106,10 +108,24 @@ function field(ctx, f, onInput) {
       onInput();
     },
   };
+  if (f.kind === 'choice') {
+    return h(
+      'fieldset',
+      { class: 'field field--choice' },
+      h('legend', {}, f.label),
+      h(
+        'div',
+        { class: 'segmented' },
+        f.options.map((opt) =>
+          h('label', { class: 'segmented__item' }, h('input', { type: 'radio', name: f.id, value: opt, checked: state.profile[f.id] === opt, onchange: () => { state.profile[f.id] = opt; onInput(); } }), h('span', {}, opt)),
+        ),
+      ),
+    );
+  }
   const control =
     f.kind === 'area'
       ? h('textarea', { ...common, rows: 2, maxlength: 400 })
-      : h('input', { ...common, type: f.kind === 'phone' ? 'tel' : 'text', inputmode: f.kind === 'year' ? 'numeric' : f.kind === 'phone' ? 'tel' : null, maxlength: f.kind === 'year' ? 4 : 120 });
+      : h('input', { ...common, type: f.kind === 'phone' ? 'tel' : 'text', inputmode: f.kind === 'birth' ? 'decimal' : f.kind === 'phone' ? 'tel' : null, maxlength: f.kind === 'birth' ? 10 : 120 });
   return h('div', { class: 'field' }, h('label', { for: id }, f.label, f.important ? h('span', { class: 'field__star', title: 'Важное поле' }, ' •') : null), control, f.hint ? h('p', { class: 'hint', id: `${id}-hint` }, f.hint) : null);
 }
 
@@ -204,6 +220,71 @@ function stepProfile(ctx) {
 }
 
 // ───────── Шаг 3 ─────────
+const SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
+
+/** Рисует заставку на холсте. Картинка создаётся в браузере и никуда не уходит. */
+export function drawLockScreen(canvas, note) {
+  const layout = lockScreenLayout(note, LOCK_SIZE);
+  canvas.width = layout.width;
+  canvas.height = layout.height;
+  const g = canvas.getContext('2d');
+  if (!g) return layout;
+  // Сначала переносим строки и считаем высоту текста, потом подгоняем карточку.
+  const rows = [];
+  let contentHeight = 0;
+  for (const b of layout.blocks) {
+    g.font = `${b.weight} ${b.size}px ${SANS}`;
+    const m = lineMetrics(b.size);
+    const lines = wrapText(b.text, layout.maxTextWidth, (t) => g.measureText(t).width);
+    rows.push({ ...b, lines, ...m });
+    contentHeight += lines.length * m.line + m.gap;
+  }
+  const { x, y, w, h: ch, radius } = fitCard(layout, contentHeight);
+  g.fillStyle = '#c5edfd';
+  g.fillRect(0, 0, layout.width, layout.height);
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.moveTo(x, y);
+  g.lineTo(x + w - radius, y);
+  g.quadraticCurveTo(x + w, y, x + w, y + radius);
+  g.lineTo(x + w, y + ch - radius);
+  g.quadraticCurveTo(x + w, y + ch, x + w - radius, y + ch);
+  g.lineTo(x + radius, y + ch);
+  g.quadraticCurveTo(x, y + ch, x, y + ch - radius);
+  g.closePath();
+  g.fill();
+  g.fillStyle = '#000000';
+  g.textBaseline = 'top';
+  let ty = y + layout.padding;
+  for (const r of rows) {
+    g.font = `${r.weight} ${r.size}px ${SANS}`;
+    for (const line of r.lines) {
+      g.fillText(line, x + layout.padding, ty);
+      ty += r.line;
+    }
+    ty += r.gap;
+  }
+  return layout;
+}
+
+function lockScreenCard(ctx, note) {
+  const canvas = h('canvas', { class: 'lock-preview__canvas', role: 'img', 'aria-label': 'Заставка на экран блокировки с именем и телефонами близких' });
+  drawLockScreen(canvas, note);
+  return h(
+    'div',
+    { class: 'card card--plain lock-preview', dataset: { tour: 'lock' } },
+    canvas,
+    h(
+      'div',
+      {},
+      h('h3', {}, 'Заставка на телефон близкого'),
+      h('p', {}, 'Если близкий носит телефон, поставьте эту картинку на экран блокировки. Её увидит любой, кто возьмёт телефон в руки, — даже без пароля.'),
+      h('button', { class: 'button button--light', type: 'button', onclick: () => canvas.toBlob((blob) => blob && ctx.download(LOCK_FILE_NAME, blob), 'image/png') }, 'Скачать картинку'),
+      h('p', { class: 'hint' }, 'Картинка создаётся в этой вкладке и сохраняется только на ваше устройство.'),
+    ),
+  );
+}
+
 function stepNotes(ctx) {
   const { state } = ctx;
   const profile = normalizeProfile(state.profile);
@@ -232,6 +313,7 @@ function stepNotes(ctx) {
       h('p', { class: 'hint' }, `Получится ${sheets} ${plural(sheets, ['лист', 'листа', 'листов'])} А4.`),
     ),
     h('div', { class: 'card card--plain' }, h('h3', {}, 'Куда разложить'), h('ul', { class: 'list list--cols' }, places.map((p) => h('li', {}, p)))),
+    state.blank || !note.ready ? null : lockScreenCard(ctx, note),
     nav(3, { nextLabel: 'К печати' }),
   );
 }
@@ -271,6 +353,8 @@ function stepPrint(ctx) {
       { class: 'card card--green no-print' },
       h('h3', {}, 'Что дальше'),
       h('ul', { class: 'list' }, h('li', {}, 'Анкету и план повесьте на видное место. Скажите родным, где они лежат.'), h('li', {}, 'Записки разрежьте и разложите по карманам.'), h('li', {}, 'Раз в месяц и при смене сезона обновляйте фото и описание одежды.')),
+      h('div', { class: 'actions' }, h('button', { class: 'button button--light', type: 'button', dataset: { tour: 'reminder' }, onclick: () => ctx.download(REMINDER_FILE_NAME, new Blob([buildReminderIcs({ today: ctx.today, siteUrl: ctx.siteUrl })], { type: 'text/calendar' })) }, 'Напоминание в календарь раз в месяц')),
+      h('p', { class: 'hint' }, 'Файл откроется в календаре телефона или компьютера. В нём нет ни имени, ни телефонов — только текст напоминания.'),
     ),
     nav(4),
   );

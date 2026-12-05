@@ -73,7 +73,7 @@ body[data-print='plan'] .sheet:not([data-sheet='plan']) {
 }
 .sheet__grid {
   grid-template-columns: 1fr 1fr;
-  gap: 1.5mm 8mm;
+  gap: 1mm 8mm;
 }
 .sheet__section h3 {
   padding: 0.6mm 2mm;
@@ -93,7 +93,7 @@ body[data-print='plan'] .sheet:not([data-sheet='plan']) {
   font-size: 9pt;
 }
 .row {
-  margin-bottom: 0.8mm;
+  margin-bottom: 0.5mm;
   gap: 0 2mm;
 }
 .row__label {
@@ -101,8 +101,8 @@ body[data-print='plan'] .sheet:not([data-sheet='plan']) {
   color: #333;
 }
 .row__blank {
-  gap: 6.4mm;
-  padding-top: 4.8mm;
+  gap: 6mm;
+  padding-top: 4.1mm;
 }
 .photo,
 .photo img,

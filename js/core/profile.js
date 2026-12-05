@@ -6,7 +6,7 @@ import { isValidPhone, formatPhone } from './phone.js';
 export const ALL_FIELDS = PROFILE_SECTIONS.flatMap((s) => s.fields.map((f) => ({ ...f, section: s.id })));
 export const IMPORTANT_FIELDS = ALL_FIELDS.filter((f) => f.important);
 
-const LIMITS = { text: 120, area: 400, year: 4, phone: 24 };
+const LIMITS = { text: 120, area: 400, birth: 10, choice: 20, phone: 24 };
 
 export function emptyProfile() {
   const p = {};
@@ -15,12 +15,14 @@ export function emptyProfile() {
   return p;
 }
 
-/** Очищает ввод: пробелы, длина, год рождения только цифрами. Неизвестные поля отбрасывает. */
+/** Очищает ввод: пробелы, длина, дата рождения только цифрами и точками. Неизвестные поля отбрасывает. */
 export function normalizeProfile(raw) {
   const p = emptyProfile();
   const src = raw && typeof raw === 'object' ? raw : {};
   for (const f of ALL_FIELDS) {
-    const v = f.kind === 'year' ? clean(src[f.id], 40).replace(/\D/g, '').slice(0, 4) : clean(src[f.id], LIMITS[f.kind] ?? 120);
+    let v = clean(src[f.id], LIMITS[f.kind] ?? 120);
+    if (f.kind === 'birth') v = clean(src[f.id], 40).replace(/[^\d.]/g, '').slice(0, 10);
+    if (f.kind === 'choice' && !f.options.includes(v)) v = '';
     p[f.id] = v;
   }
   const contacts = Array.isArray(src.contacts) ? src.contacts : [];
@@ -31,10 +33,16 @@ export function normalizeProfile(raw) {
   return p;
 }
 
-/** Возраст по году рождения; null, если год неправдоподобен. */
-export function ageFromBirthYear(birthYear, currentYear) {
-  const y = Number(birthYear);
-  if (!Number.isInteger(y) || y < 1900 || y > currentYear) return null;
+/** Год из «12.03.1948» или «1948»; null, если года нет. */
+export function birthYearOf(birth) {
+  const m = String(birth ?? '').match(/(?:^|\.)(\d{4})$/);
+  return m ? Number(m[1]) : null;
+}
+
+/** Возраст по дате или году рождения (с точностью до года); null, если год неправдоподобен. */
+export function ageFromBirthYear(birth, currentYear) {
+  const y = birthYearOf(birth);
+  if (y === null || y < 1900 || y > currentYear) return null;
   return currentYear - y;
 }
 

@@ -61,14 +61,17 @@ export const READINESS_ITEMS = [
   },
 ];
 
-// Поля анкеты. kind: text | area | year | phone. important — без них лист мало поможет.
+// Поля анкеты. kind: text | area | birth | choice | phone. important — без них лист мало поможет.
+// liza — какому полю заявки на поиск на сайте «ЛизаАлерт» соответствует поле (см. LIZA_FORM_FIELDS ниже).
 export const PROFILE_SECTIONS = [
   {
     id: 'who',
     title: 'Кто',
     fields: [
-      { id: 'fullName', label: 'Фамилия, имя, отчество', kind: 'text', important: true },
-      { id: 'birthYear', label: 'Год рождения', kind: 'year', important: true },
+      { id: 'fullName', label: 'Фамилия, имя, отчество', kind: 'text', important: true, liza: 'fio' },
+      { id: 'birthYear', label: 'Дата или год рождения', kind: 'birth', important: true, liza: 'birthday', hint: 'Например: 12.03.1948 или просто 1948' },
+      { id: 'sex', label: 'Пол', kind: 'choice', options: ['женский', 'мужской'], liza: 'sex' },
+      { id: 'region', label: 'Город и регион', kind: 'text', liza: 'region', hint: 'Без улицы и дома' },
       { id: 'callName', label: 'На какое обращение откликается', kind: 'text', hint: 'Например: Нина Ивановна, баба Нина' },
     ],
   },
@@ -78,15 +81,15 @@ export const PROFILE_SECTIONS = [
     fields: [
       { id: 'height', label: 'Рост и телосложение', kind: 'text', important: true, hint: 'Например: около 160 см, худощавая' },
       { id: 'hair', label: 'Волосы', kind: 'text', hint: 'Цвет, длина, седина' },
-      { id: 'marks', label: 'Особые приметы', kind: 'area', important: true, hint: 'Очки, трость, слуховой аппарат, походка, шрамы, родинки' },
+      { id: 'marks', label: 'Особые приметы', kind: 'area', important: true, liza: 'signs', hint: 'Очки, трость, слуховой аппарат, походка, шрамы, родинки' },
     ],
   },
   {
     id: 'clothes',
     title: 'Во что обычно одет',
     fields: [
-      { id: 'outerwear', label: 'Верхняя одежда и головной убор', kind: 'text', important: true },
-      { id: 'shoes', label: 'Обувь, сумка', kind: 'text' },
+      { id: 'outerwear', label: 'Верхняя одежда и головной убор', kind: 'text', important: true, liza: 'clothes' },
+      { id: 'shoes', label: 'Обувь, сумка', kind: 'text', liza: 'clothes' },
     ],
   },
   {
@@ -101,7 +104,7 @@ export const PROFILE_SECTIONS = [
     id: 'places',
     title: 'Куда может пойти',
     fields: [
-      { id: 'routes', label: 'Привычные маршруты и места', kind: 'area', important: true, hint: 'Магазин, поликлиника, храм, парк, остановка' },
+      { id: 'routes', label: 'Привычные маршруты и места', kind: 'area', important: true, liza: 'info', hint: 'Магазин, поликлиника, храм, парк, остановка' },
       { id: 'past', label: 'Прежние адреса, работа, дача', kind: 'area', hint: 'Люди с нарушениями памяти часто идут туда, где жили или работали раньше' },
       { id: 'transport', label: 'Пользуется ли транспортом', kind: 'text', hint: 'Автобус, электричка; есть ли социальная карта' },
     ],
@@ -110,30 +113,63 @@ export const PROFILE_SECTIONS = [
     id: 'carries',
     title: 'Что обычно при себе',
     fields: [
-      { id: 'ownPhone', label: 'Номер его телефона', kind: 'phone' },
-      { id: 'devices', label: 'Трекер, браслет, часы', kind: 'text' },
-      { id: 'items', label: 'Документы, ключи, деньги, карта', kind: 'text' },
+      { id: 'ownPhone', label: 'Номер его телефона', kind: 'phone', liza: 'own_phone' },
+      { id: 'devices', label: 'Трекер, браслет, часы', kind: 'text', liza: 'stuff' },
+      { id: 'items', label: 'Документы, ключи, деньги, карта', kind: 'text', liza: 'stuff' },
     ],
   },
   {
     id: 'health',
-    title: 'Что важно знать при встрече',
+    title: 'Состояние здоровья',
     optional: true,
     note: 'Заполняйте по желанию. Пишите только то, что поможет человеку, который найдёт близкого.',
     fields: [
-      { id: 'health', label: 'Слух, зрение, речь, лекарства по часам', kind: 'area' },
+      { id: 'health', label: 'Слух, зрение, речь, лекарства по часам', kind: 'area', liza: 'health' },
     ],
   },
   {
     id: 'before',
     title: 'Уходил ли раньше',
     fields: [
-      { id: 'before', label: 'Когда уходил и где его находили', kind: 'area' },
+      { id: 'before', label: 'Когда уходил и где его находили', kind: 'area', liza: 'info' },
     ],
   },
 ];
 
 export const CONTACT_SLOTS = 3;
+
+// Строки, которые заполняют от руки в день пропажи. liza — поле заявки «ЛизаАлерт».
+export const TODAY_LINES = [
+  { label: 'Где пропал: область, место, город или лес', liza: ['place', 'extra_regions', 'location_type'] },
+  { label: 'Когда: дата и время, когда видели в последний раз', liza: ['missing_date', 'missing_time'] },
+  { label: 'Обстоятельства: куда шёл, что говорил', liza: ['circs'] },
+  { label: 'Во что одет сегодня и что при себе', liza: ['clothes', 'stuff'] },
+  { label: 'Заявление в полицию: отдел и номер', liza: ['police'] },
+];
+
+// Поля формы «Заявка на поиск» на сайте «ЛизаАлерт» (проверено 06.12.2026).
+// where: 'field' — есть в анкете, 'contact' — в блоке «Кому звонить», 'today' — строка «в день пропажи».
+export const LIZA_FORM_FIELDS = [
+  { id: 'declarant', label: 'Заявитель: ФИО, степень родства', where: 'contact' },
+  { id: 'contacts', label: 'Контакты заявителя: телефон', where: 'contact' },
+  { id: 'fio', label: 'ФИО пропавшего', where: 'field' },
+  { id: 'sex', label: 'Пол пропавшего', where: 'field' },
+  { id: 'birthday', label: 'Дата рождения', where: 'field' },
+  { id: 'region', label: 'Область пропажи', where: 'field' },
+  { id: 'extra_regions', label: 'Дополнительные области поиска', where: 'today' },
+  { id: 'own_phone', label: 'Номер телефона пропавшего', where: 'field' },
+  { id: 'place', label: 'Местность пропажи', where: 'today' },
+  { id: 'missing_date', label: 'Дата пропажи', where: 'today' },
+  { id: 'missing_time', label: 'Время пропажи', where: 'today' },
+  { id: 'police', label: 'Заявление в полицию', where: 'today' },
+  { id: 'location_type', label: 'Тип местности поиска: город или лес', where: 'today' },
+  { id: 'circs', label: 'Обстоятельства пропажи', where: 'today' },
+  { id: 'health', label: 'Состояние здоровья пропавшего', where: 'field' },
+  { id: 'clothes', label: 'Во что одет пропавший', where: 'field' },
+  { id: 'signs', label: 'Особые приметы', where: 'field' },
+  { id: 'stuff', label: 'Что у пропавшего было с собой', where: 'field' },
+  { id: 'info', label: 'Дополнительная информация', where: 'field' },
+];
 
 export const MISSING_STEPS = [
   {
@@ -188,7 +224,9 @@ export const MEMO_SOURCE = SOURCES.lessons;
 // Пример для тура. Человек вымышлен, номера не существуют.
 export const DEMO_PROFILE = {
   fullName: 'Петрова Нина Ивановна',
-  birthYear: '1948',
+  birthYear: '12.03.1948',
+  sex: 'женский',
+  region: 'Рязань, Рязанская область',
   callName: 'Нина Ивановна',
   height: 'Около 158 см, худощавая',
   hair: 'Седые, короткая стрижка',

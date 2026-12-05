@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'bun:test';
-import { emptyProfile, normalizeProfile, ageFromBirthYear, validContacts, hasAnyData, completeness, displayName, ALL_FIELDS, IMPORTANT_FIELDS } from '../js/core/profile.js';
+import { emptyProfile, normalizeProfile, ageFromBirthYear, birthYearOf, validContacts, hasAnyData, completeness, displayName, ALL_FIELDS, IMPORTANT_FIELDS } from '../js/core/profile.js';
 import { DEMO_PROFILE, PROFILE_SECTIONS, CONTACT_SLOTS } from '../js/data/content.js';
 
 describe('анкета: модель', () => {
@@ -25,7 +25,12 @@ describe('анкета: модель', () => {
 
 describe('анкета: очистка', () => {
   test('неизвестные поля отбрасываются', () => expect(normalizeProfile({ fullName: 'А', evil: '<script>' }).evil).toBeUndefined());
-  test('год рождения — только цифры', () => expect(normalizeProfile({ birthYear: '19а48 г.' }).birthYear).toBe('1948'));
+  test('дата рождения — только цифры и точки', () => expect(normalizeProfile({ birthYear: '12.03.1948 г.' }).birthYear).toBe('12.03.1948'));
+  test('год рождения без даты тоже принимается', () => expect(normalizeProfile({ birthYear: '1948 год' }).birthYear).toBe('1948'));
+  test('пол — только из списка', () => {
+    expect(normalizeProfile({ sex: 'женский' }).sex).toBe('женский');
+    expect(normalizeProfile({ sex: '<b>x</b>' }).sex).toBe('');
+  });
   test('длинный текст обрезается', () => expect(normalizeProfile({ marks: 'я'.repeat(1000) }).marks).toHaveLength(400));
   test.each([[null], [undefined], ['строка'], [42], [[]]])('мусор %p превращается в пустую анкету', (raw) => expect(hasAnyData(normalizeProfile(raw))).toBe(false));
   test('контакты не из массива игнорируются', () => expect(normalizeProfile({ contacts: 'x' }).contacts).toHaveLength(CONTACT_SLOTS));
@@ -33,7 +38,8 @@ describe('анкета: очистка', () => {
 });
 
 describe('анкета: возраст и имя', () => {
-  test.each([['1948', 2026, 78], ['2000', 2026, 26], ['2026', 2026, 0]])('год %s в %i → %i', (y, now, age) => expect(ageFromBirthYear(y, now)).toBe(age));
+  test.each([['1948', 2026, 78], ['2000', 2026, 26], ['2026', 2026, 0], ['12.03.1948', 2026, 78], ['1.1.1950', 2026, 76]])('рождение %s в %i → %i', (y, now, age) => expect(ageFromBirthYear(y, now)).toBe(age));
+  test.each([['12.03.1948', 1948], ['1948', 1948], ['12.03', null], ['', null], ['12.03.48', null]])('год из %p', (b, y) => expect(birthYearOf(b)).toBe(y));
   test.each(['', 'abc', '1800', '2099', '48'])('неправдоподобный год %p', (y) => expect(ageFromBirthYear(y, 2026)).toBeNull());
   test.each([
     [{ callName: 'баба Нина', fullName: 'Петрова Нина Ивановна' }, 'баба Нина'],
