@@ -8,7 +8,16 @@
 
 Сайт ничего не сохраняет и никуда не отправляет. Можно ничего не вводить: распечатать пустые бланки и заполнить от руки.
 
-Работа для конкурса X5 «Вайбкодинг добрых дел». Создана с нуля 6–7 декабря 2026 года в Claude Code с виджетом X5 Клуба.
+**Демо:** https://millo4ka.github.io/esli-blizkiy-poteryaetsya/
+
+- [Тур за две минуты](https://millo4ka.github.io/esli-blizkiy-poteryaetsya/?tour=1#/)
+- [Готовые листы на вымышленном примере](https://millo4ka.github.io/esli-blizkiy-poteryaetsya/?demo=1#/komplekt/4)
+- [Пустые бланки для заполнения от руки](https://millo4ka.github.io/esli-blizkiy-poteryaetsya/?blank=1#/komplekt/4)
+- [Для фонда и жюри](https://millo4ka.github.io/esli-blizkiy-poteryaetsya/#/fond)
+
+[![tests](https://github.com/Millo4ka/esli-blizkiy-poteryaetsya/actions/workflows/ci.yml/badge.svg)](https://github.com/Millo4ka/esli-blizkiy-poteryaetsya/actions/workflows/ci.yml)
+
+Работа для конкурса X5 «Вайбкодинг добрых дел». Создана с нуля в период конкурса, начата 5 декабря 2026 года, в Claude Code с виджетом X5 Клуба.
 
 ## Зачем
 
@@ -63,7 +72,7 @@ bun test
 ## Как встроить на сайт фонда
 
 ```html
-<iframe src="https://АДРЕС-САЙТА/?embed=1" width="100%" height="900" style="border:0" loading="lazy" title="Если близкий потеряется: комплект для семьи"></iframe>
+<iframe src="https://millo4ka.github.io/esli-blizkiy-poteryaetsya/?embed=1" width="100%" height="900" style="border:0" loading="lazy" title="Если близкий потеряется: комплект для семьи"></iframe>
 ```
 
 Цвета, кнопки и скругления повторяют выручаем.рф, имена переменных в `css/site.css` те же, что на сайте фонда. Шрифт X5 Sans подхватится сам, если он есть на странице; своей копии шрифта в проекте нет.
